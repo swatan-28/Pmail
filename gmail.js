@@ -1,4 +1,5 @@
 async function fetchEmailIds(token) {
+    //right now fetching last 50 msgs -> later avoid reptition we can fetch last 50 threads
     const url =
         "https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=50&labelIds=INBOX";
 
