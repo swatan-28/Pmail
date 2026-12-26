@@ -1,12 +1,18 @@
 {
     "manifest_version": 3,
-    "name": "InboxPriority",
+    "name": "Pmail",
     "version": "1.0",
-    "description": "AI-powered email prioritization",
     "permissions": ["identity"],
+    "host_permissions": [
+        "https://gmail.googleapis.com/*"
+    ],
+    "oauth2": {
+        "client_id": "998067083073-3712shbhek22grii0h545p4ki3vmm3oc.apps.googleusercontent.com",
+        "scopes": [
+            "https://www.googleapis.com/auth/gmail.readonly"
+        ]
+    },
     "action": {
         "default_popup": "popup.html"
     }
 }
-
-
