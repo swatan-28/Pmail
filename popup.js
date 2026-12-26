@@ -19,25 +19,31 @@ async function loadEmails() {
 
         const token = await connectGmail();
 
-        status.textContent = "Fetching emails...";
+        status.textContent = "Fetching and analyzing emails...";
 
-        const emails = await fetchLast50Emails(token);
+        const result = await fetchAndAnalyzeEmails(token);
+
+        const emails = result.emails;
+
+        console.table(emails);
 
         emailList.replaceChildren();
 
         for (const email of emails) {
             const li = document.createElement("li");
 
-            li.textContent = email.subject || "(No subject)";
+            li.textContent =
+                `[${email.priority}] ${email.summary} - ${email.reason}`;
 
             emailList.appendChild(li);
         }
 
         status.textContent =
-            `Successfully fetched ${emails.length} emails`;
+            `Successfully analyzed ${emails.length} emails`;
 
     } catch (error) {
         status.textContent = error.message;
+        console.error(error);
     }
 }
 

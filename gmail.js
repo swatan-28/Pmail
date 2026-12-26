@@ -50,7 +50,7 @@ function extractEmailData(email) {
 
     return {
         id: email.id,
-        sender: getHeader("From"),
+        from: getHeader("From"),
         subject: getHeader("Subject"),
         date: getHeader("Date"),
         snippet: email.snippet
@@ -73,4 +73,32 @@ async function fetchLast50Emails(token) {
     }
 
     return emails;
+}
+
+async function fetchAndAnalyzeEmails(token) {
+    const emails = await fetchLast50Emails(token);
+
+    console.log("Fetched emails:", emails);
+    console.log("Total emails:", emails.length);
+
+    const response = await fetch(
+        "http://127.0.0.1:3000/api/analyze",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ emails })
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.error);
+    }
+
+    console.log("Gemini analysis:", result);
+
+    return result;
 }
