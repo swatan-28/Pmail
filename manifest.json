@@ -1,0 +1,12 @@
+{
+    "manifest_version": 3,
+    "name": "InboxPriority",
+    "version": "1.0",
+    "description": "AI-powered email prioritization",
+    "permissions": ["identity"],
+    "action": {
+        "default_popup": "popup.html"
+    }
+}
+
+
