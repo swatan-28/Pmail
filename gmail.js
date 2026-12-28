@@ -60,7 +60,6 @@ function extractEmailData(email) {
 
 async function fetchLast50Emails(token) {
     const messages = await fetchEmailIds(token);
-
     const emails = [];
 
     for (const message of messages) {
@@ -69,7 +68,10 @@ async function fetchLast50Emails(token) {
             message.id
         );
 
-        emails.push(extractEmailData(details));
+        emails.push({
+            ...extractEmailData(details),
+            threadId: message.threadId
+        });
     }
 
     return emails;
@@ -78,8 +80,12 @@ async function fetchLast50Emails(token) {
 async function fetchAndAnalyzeEmails(token) {
     const emails = await fetchLast50Emails(token);
 
-    console.log("Fetched emails:", emails);
-    console.log("Total emails:", emails.length);
+    if (emails.length === 0) {
+        return {
+            success: true,
+            emails: []
+        };
+    }
 
     const response = await fetch(
         "http://127.0.0.1:3000/api/analyze",
@@ -88,17 +94,29 @@ async function fetchAndAnalyzeEmails(token) {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ emails })
+            body: JSON.stringify({
+                emails: emails.map(email => ({
+                    subject: email.subject,
+                    from: email.from,
+                    snippet: email.snippet
+                }))
+            })
         }
     );
 
     const result = await response.json();
 
     if (!response.ok) {
-        throw new Error(result.error);
+        throw new Error(result.error || "Analysis failed");
     }
 
-    console.log("Gemini analysis:", result);
+    const enrichedEmails = result.emails.map(item => ({
+        ...emails[item.index],
+        ...item
+    }));
 
-    return result;
+    return {
+        success: true,
+        emails: enrichedEmails
+    };
 }
