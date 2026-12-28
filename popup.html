@@ -1,18 +1,363 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Pmail</title>
+    <meta charset="UTF-8">
+    <title>Pmail AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 420px;
+            margin: 0;
+            padding: 16px;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #1e293b;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #2563eb;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #64748b;
+            margin: 4px 0;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        #analyzeBtn {
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .status-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            min-height: 30px;
+        }
+
+        #status {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #dbeafe;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-card span {
+            display: block;
+            font-size: 12px;
+        }
+
+        .stat-card strong {
+            display: block;
+            font-size: 25px;
+            margin-top: 8px;
+        }
+
+        .high-text {
+            color: #dc2626;
+        }
+
+        .medium-text {
+            color: #d97706;
+        }
+
+        .low-text {
+            color: #16a34a;
+        }
+
+        .filters {
+            display: flex;
+            gap: 6px;
+            margin: 16px 0;
+        }
+
+        .filter-btn {
+            flex: 1;
+            background: #e2e8f0;
+            color: #475569;
+            font-size: 11px;
+        }
+
+        .filter-btn.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        #emailList {
+            max-height: 325px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .email-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #94a3b8;
+            border-radius: 10px;
+            padding: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .email-card.high {
+            border-left-color: #ef4444;
+        }
+
+        .email-card.medium {
+            border-left-color: #f59e0b;
+        }
+
+        .email-card.low {
+            border-left-color: #22c55e;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .badge {
+            font-size: 10px;
+            font-weight: bold;
+            padding: 5px 8px;
+            border-radius: 5px;
+        }
+
+        .badge.high {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .badge.medium {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .badge.low {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .deadline {
+            background: #fff7ed;
+            color: #c2410c;
+        }
+
+        .subject {
+            font-size: 14px;
+            margin: 12px 0 6px;
+        }
+
+        .sender {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .summary {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .reason {
+            font-size: 11px;
+            line-height: 1.5;
+            color: #64748b;
+        }
+
+        .email-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .open-btn {
+            padding: 7px 10px;
+            color: #2563eb;
+            background: #eff6ff;
+            font-size: 11px;
+        }
+
+        .score {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            padding: 30px 10px;
+        }
+
+        footer {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 16px;
+            padding-top: 12px;
+        }
+
+        #disconnectBtn {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+    </style>
 </head>
+
 <body>
-    <h2>Pmail AI</h2>
 
-    <button id="connectBtn">Connect & Analyze Emails</button>
+    <header>
+        <div>
+            <h1>Pmail AI</h1>
+            <p class="subtitle">Your intelligent inbox</p>
+        </div>
 
-    <p id="status"></p>
+        <button id="connectBtn" class="primary">
+            Connect Gmail
+        </button>
+    </header>
 
-    <ul id="emailList"></ul>
+    <button id="analyzeBtn" class="primary" disabled>
+        Analyze Latest 50 Emails
+    </button>
+
+    <div class="status-container" role="status" aria-live="polite">
+        <div id="loader" class="spinner" hidden></div>
+        <p id="status">Connect your Gmail account</p>
+    </div>
+
+    <section class="stats">
+
+        <div class="stat-card high-text">
+            <span>High Priority</span>
+            <strong id="highCount">0</strong>
+        </div>
+
+        <div class="stat-card medium-text">
+            <span>Medium Priority</span>
+            <strong id="mediumCount">0</strong>
+        </div>
+
+        <div class="stat-card low-text">
+            <span>Low Priority</span>
+            <strong id="lowCount">0</strong>
+        </div>
+
+    </section>
+
+    <section class="filters">
+
+        <button class="filter-btn active" data-filter="ALL">
+            All
+        </button>
+
+        <button class="filter-btn" data-filter="HIGH">
+            High
+        </button>
+
+        <button class="filter-btn" data-filter="MEDIUM">
+            Medium
+        </button>
+
+        <button class="filter-btn" data-filter="LOW">
+            Low
+        </button>
+
+    </section>
+
+    <section id="emailList">
+        <div class="empty-state">
+            Your prioritized emails will appear here.
+        </div>
+    </section>
+
+    <footer>
+
+        <button id="refreshBtn" class="secondary" disabled>
+            Refresh
+        </button>
+
+        <button id="disconnectBtn" disabled>
+            Disconnect
+        </button>
+
+    </footer>
 
     <script src="gmail.js"></script>
     <script src="popup.js"></script>
+
 </body>
 </html>
